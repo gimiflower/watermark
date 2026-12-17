@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>浮水印製造機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--oat:#FAF8F5;--cream:#F2EDE6;--sand:#E4DCD1;--taupe:#9C8A7B;--mocha:#7A6252;--esp:#4A3B32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--oat);color:var(--esp);font-family:"Chiron GoRound TC",system-ui,"Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+header{padding:14px 16px 0;max-width:1200px;margin:auto;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0}
+header small{color:var(--taupe)}
+@media(max-width:600px){header{flex-wrap:wrap;row-gap:2px}header small{flex-basis:100%;font-size:12px}}
+.wrap{max-width:1200px;margin:auto;padding:12px 16px 40px;display:grid;gap:14px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);align-items:start}.stage{position:sticky;top:12px}#pv{max-height:78vh}}
+@media(max-width:899px){.stage{position:sticky;top:0;z-index:5;background:var(--oat);padding:6px 0 8px}#pv{max-height:40vh}}
+.card{background:#fff;border:1px solid var(--sand);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.card h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mocha);color:#fff;font-size:12px}
+#pv{width:100%;height:auto;display:block;border-radius:14px;object-fit:contain;touch-action:none;
+  background:#fff repeating-conic-gradient(#efe9e1 0 25%,#fff 0 50%) 0 0/20px 20px;border:1px solid var(--sand)}
+.pvbar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--taupe)}
+.pvbar .sp{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{font:inherit;border:1px solid var(--sand);background:var(--cream);color:var(--esp);border-radius:999px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;font-size:14px}
+.btn:hover{background:var(--sand)}
+.btn.pri{background:var(--mocha);border-color:var(--mocha);color:#fff}
+.btn.pri:hover{background:var(--esp)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.ic{padding:7px;width:34px;height:34px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px}
+.th{position:relative;flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--cream);cursor:pointer}
+.th.on{border-color:var(--mocha)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .x{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(74,59,50,.85);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.th .x svg{width:12px;height:12px}
+.seg{display:flex;background:var(--cream);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;font:inherit;font-size:14px;border:0;background:none;border-radius:999px;padding:8px 6px;color:var(--mocha);cursor:pointer}
+.seg button.on{background:#fff;color:var(--esp);box-shadow:0 1px 3px rgba(74,59,50,.18);font-weight:700}
+.fld{margin:12px 0 0}
+.fld label.t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.fld label.t b{font-weight:400;color:var(--mocha)}
+input[type=range]{width:100%;accent-color:var(--mocha);height:28px}
+input[type=text],select{font:inherit;width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:12px;background:var(--oat);color:var(--esp)}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--mocha)}
+.pos{display:grid;grid-template-columns:repeat(3,40px);gap:5px}
+.pos button{height:32px;border-radius:8px;border:1px solid var(--sand);background:var(--oat);cursor:pointer;padding:0;display:grid;place-items:center}
+.pos button::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--sand)}
+.pos button.on{background:var(--cream);border-color:var(--mocha)}
+.pos button.on::after{background:var(--mocha)}
+.hint{font-size:12.5px;color:var(--taupe);line-height:1.6;margin:6px 0 0}
+.wmprev{width:120px;height:64px;border-radius:10px;border:1px solid var(--sand);background:#8a7a6d repeating-conic-gradient(#9c8a7b 0 25%,#8a7a6d 0 50%) 0 0/14px 14px;display:grid;place-items:center;overflow:hidden}
+.wmprev img{max-width:92%;max-height:86%}
+.sub{border-top:1px dashed var(--sand);margin-top:12px;padding-top:6px}
+.bar{height:8px;background:var(--cream);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--mocha);transition:width .2s}
+#result .grp{background:var(--oat);border:1px solid var(--sand);border-radius:14px;padding:10px 12px;margin-top:10px}
+#result .grp h3{font-size:14px;margin:0 0 8px}
+.msg{font-size:13px;margin-top:8px;color:var(--mocha);min-height:1em}
+.msg.err{color:#b4552d}
+.drop{outline:3px dashed var(--mocha);outline-offset:-10px}
+.chip{display:inline-flex;align-items:center;background:var(--cream);border:1px solid var(--sand);border-radius:999px}
+.chip .a{font:inherit;font-size:14px;border:0;background:none;color:var(--esp);padding:7px 4px 7px 14px;cursor:pointer}
+.chip .x{width:22px;height:22px;margin:0 5px 0 2px;border-radius:50%;border:0;background:var(--sand);color:var(--mocha);display:grid;place-items:center;padding:0;cursor:pointer}
+.chip .x svg{width:11px;height:11px}
+.chip:hover{border-color:var(--taupe)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6a2 2 0 002 2h8a2 2 0 002-2v-6"/></g></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/></g></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h3.5l2 2H18a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5"/></g></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="6.3" cy="10.5" r="2"/><circle cx="9.6" cy="6.8" r="2"/><circle cx="14.4" cy="6.8" r="2"/><circle cx="17.7" cy="10.5" r="2"/></g></symbol>
+</svg>
+
+<header>
+  <svg width="26" height="26" style="color:var(--mocha)"><use href="#i-paw"/></svg>
+  <h1>浮水印製造機</h1>
+  <small>圖片只在你的裝置上處理，不會上傳到別的地方</small>
+</header>
+
+<div class="wrap" id="app">
+  <div class="stage">
+    <canvas id="pv" width="1200" height="800"></canvas>
+    <div class="pvbar">
+      <button class="btn ic sm" id="prev" title="上一張"><svg><use href="#i-l"/></svg></button>
+      <span class="sp" id="pvName">還沒選圖片（目前顯示範例）</span>
+      <button class="btn ic sm" id="next" title="下一張"><svg><use href="#i-r"/></svg></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <section class="card">
+      <h2><svg width="20" height="20" style="color:var(--mocha)"><use href="#i-mark"/></svg>我的常用設定</h2>
+      <div class="row" id="presets"></div>
+      <p class="hint" id="presetEmpty" style="margin-top:0">調好浮水印後，取個名字存起來（例如「IG 用」「官網用」），下次按一下就全部套用。</p>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap">
+        <input type="text" id="presetName" placeholder="取個名字，例如：IG 用" maxlength="20">
+        <button class="btn sm" id="btnSavePreset" style="flex:none">儲存目前設定</button>
+      </div>
+      <div class="msg" id="presetMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">1</span>選圖片</h2>
+      <div class="row">
+        <button class="btn pri" id="btnPick"><svg><use href="#i-add"/></svg>加入圖片</button>
+        <button class="btn sm" id="btnClear" hidden>全部清除</button>
+        <span class="hint" id="count" style="margin:0"></span>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="hint" id="dropHint">可以一次選很多張。電腦也可以直接把圖片拖進這個頁面。</p>
+      <input type="file" id="pickImgs" accept="image/*" multiple hidden>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>浮水印</h2>
+      <div class="seg" data-seg="wmType"><button data-val="image">用圖片</button><button data-val="text">用文字</button></div>
+
+      <div data-show="wmType=image" class="fld">
+        <div class="row">
+          <div class="wmprev"><img id="wmImgPrev" alt="" hidden><span id="wmNone" class="hint" style="margin:0;color:#fff">還沒選</span></div>
+          <button class="btn sm" id="btnWm">選浮水印圖片</button>
+        </div>
+        <p class="hint">建議用去背的 PNG。選一次就會記住，下次打開不用再選。</p>
+        <input type="file" id="pickWm" accept="image/*" hidden>
+      </div>
+      <div data-show="wmType=text" class="fld">
+        <label class="t">文字</label>
+        <input type="text" data-key="text" maxlength="60">
+      </div>
+
+      <div class="fld">
+        <label class="t">顏色</label>
+        <div class="seg" data-seg="color"><button data-val="orig" data-show="wmType=image">原本的顏色</button><button data-val="white">白</button><button data-val="black">黑</button><button data-val="brown">咖啡</button></div>
+      </div>
+      <label class="ck"><input type="checkbox" data-key="shadow">加一點淡淡的陰影（淺色、深色背景都看得清楚）</label>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>大小、透明度、排列</h2>
+      <div class="seg" data-seg="mode"><button data-val="single">放一個</button><button data-val="grid">整齊鋪滿</button><button data-val="stagger">交錯鋪滿</button></div>
+
+      <div class="fld"><label class="t">透明度<b id="v-opacity"></b></label><input type="range" data-key="opacity" min="5" max="100" step="1"></div>
+      <div class="fld"><label class="t">大小<b id="v-size"></b></label><input type="range" data-key="size" min="3" max="100" step="1"></div>
+      <div class="fld"><label class="t">角度<b id="v-angle"></b></label><input type="range" data-key="angle" min="-90" max="90" step="1"></div>
+      <div class="fld" data-show="mode=grid|stagger"><label class="t">間距<b id="v-gap"></b></label><input type="range" data-key="gap" min="0" max="300" step="5"></div>
+
+      <div data-show="mode=single" class="fld">
+        <label class="t">位置</label>
+        <div class="row" style="align-items:flex-start">
+          <div class="pos" id="pos">
+            <button data-p="tl"></button><button data-p="tc"></button><button data-p="tr"></button>
+            <button data-p="ml"></button><button data-p="mc"></button><button data-p="mr"></button>
+            <button data-p="bl"></button><button data-p="bc"></button><button data-p="br"></button>
+          </div>
+          <p class="hint" style="flex:1;min-width:140px;margin:0">也可以直接在上面的預覽圖<b>拖曳</b>，放到任何位置。</p>
+        </div>
+        <div class="fld"><label class="t">離邊緣距離<b id="v-margin"></b></label><input type="range" data-key="margin" min="0" max="25" step="1"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn sm" id="btnReset">恢復預設值</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>匯出</h2>
+      <label class="ck"><input type="checkbox" data-key="outFull"><b>原圖</b>（原本的尺寸，不縮小）</label>
+      <div data-show="outFull=true" class="fld" style="margin-left:26px">
+        <select data-key="fullFmt">
+          <option value="same">跟原檔一樣（JPG 用最高畫質）</option>
+          <option value="png">一律存成 PNG（完全不壓縮，檔案很大）</option>
+        </select>
+      </div>
+      <label class="ck" style="margin-top:14px"><input type="checkbox" data-key="outSmall"><b>壓縮圖</b>（給官網、IG 用的小檔案 JPG）</label>
+      <div data-show="outSmall=true" style="margin-left:26px">
+        <div class="fld"><label class="t">最長邊</label>
+          <select data-key="smallEdge">
+            <option value="1080">1080 像素（IG 發文）</option>
+            <option value="1440">1440 像素（IG 高畫質）</option>
+            <option value="1600">1600 像素（官網商品圖）</option>
+            <option value="2048">2048 像素（官網大圖）</option>
+          </select>
+        </div>
+        <div class="fld"><label class="t">畫質<b id="v-smallQ"></b></label><input type="range" data-key="smallQ" min="60" max="95" step="1"></div>
+      </div>
+      <p class="hint">匯出的圖會自動拿掉照片裡的拍攝地點等資料。</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="btnMake" disabled><svg><use href="#i-play"/></svg><span id="makeLabel">開始製作</span></button>
+      </div>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <div class="msg" id="msg"></div>
+
+      <div id="result" hidden></div>
+    </section>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ---------- 設定 ---------- */
+const DEF = {
+  wmType:'text', text:'© 雞米花工作室', color:'white', shadow:true,
+  mode:'stagger', opacity:35, size:28, angle:-30, gap:80,
+  pos:'br', cx:.85, cy:.9, margin:4,
+  outFull:true, fullFmt:'same', outSmall:true, smallEdge:'1080', smallQ:85
+};
+const COLORS = { white:'#ffffff', black:'#1f1a17', brown:'#7A6252' };
+const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MAX_PIXELS = IS_MOBILE ? 16777216 : 120000000; // 手機（尤其 iPhone）畫布有上限，電腦寬鬆很多
+let S = Object.assign({}, DEF);
+try { Object.assign(S, JSON.parse(localStorage.getItem('wm_settings') || '{}')); } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem('wm_settings', JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const baseName = n => n.replace(/\.[^.]+$/, '');
+function setMsg(t, err) { const m = $('#msg'); m.textContent = t || ''; m.classList.toggle('err', !!err); }
+
+/* IndexedDB：記住浮水印圖片和資料夾 */
+const idb = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('wm-tool', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction('kv', mode); const q = fn(t.objectStore('kv'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  }));
+  return { get: k => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => null) };
+})();
+
+function loadImage(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob); const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+const canvasToBlob = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), type, q));
+
+/* ---------- 浮水印本體 ---------- */
+let wmImage = null;   // 使用者選的浮水印圖片
+let wmReady = null;   // 上好顏色、陰影的浮水印（canvas）
+
+async function buildWm() {
+  let src = null;
+  if (S.wmType === 'image') {
+    if (!wmImage) { wmReady = null; return; }
+    const k = Math.min(1, 2400 / Math.max(wmImage.naturalWidth, wmImage.naturalHeight));
+    src = document.createElement('canvas');
+    src.width = Math.max(1, Math.round(wmImage.naturalWidth * k));
+    src.height = Math.max(1, Math.round(wmImage.naturalHeight * k));
+    const c = src.getContext('2d');
+    c.drawImage(wmImage, 0, 0, src.width, src.height);
+    if (S.color !== 'orig') { c.globalCompositeOperation = 'source-in'; c.fillStyle = COLORS[S.color]; c.fillRect(0, 0, src.width, src.height); }
+  } else {
+    const text = (S.text || '').trim() || ' ';
+    const fs = 200, font = `700 ${fs}px "Chiron GoRound TC","Microsoft JhengHei",sans-serif`;
+    try { await document.fonts.load(font, text); } catch (e) {}
+    src = document.createElement('canvas');
+    let c = src.getContext('2d'); c.font = font;
+    src.width = Math.ceil(c.measureText(text).width + fs * 0.3); src.height = Math.ceil(fs * 1.35);
+    c = src.getContext('2d'); c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = COLORS[S.color] || COLORS.white;
+    c.fillText(text, src.width / 2, src.height / 2);
+  }
+  if (S.shadow) {
+    const pad = Math.round(Math.max(src.width, src.height) * 0.04) + 2;
+    const out = document.createElement('canvas');
+    out.width = src.width + pad * 2; out.height = src.height + pad * 2;
+    const c = out.getContext('2d');
+    c.shadowColor = S.color === 'black' ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)';
+    c.shadowBlur = pad * 0.7;
+    c.drawImage(src, pad, pad);
+    src = out;
+  }
+  wmReady = src;
+}
+
+/* 把浮水印畫到圖上：大小都用「圖片短邊的百分比」，所以預覽和匯出看起來一樣 */
+function paint(ctx, W, H) {
+  const wm = wmReady; if (!wm) return;
+  const short = Math.min(W, H);
+  const ww = short * S.size / 100, wh = ww * wm.height / wm.width;
+  if (ww < 1 || wh < 1) return;
+  const rad = S.angle * Math.PI / 180, cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+  ctx.save();
+  ctx.globalAlpha = S.opacity / 100;
+  ctx.imageSmoothingQuality = 'high';
+  if (S.mode === 'single') {
+    let cx, cy;
+    if (S.pos === 'custom') { cx = S.cx * W; cy = S.cy * H; }
+    else {
+      const m = short * S.margin / 100;
+      const bw = ww * cos + wh * sin, bh = ww * sin + wh * cos;
+      const col = S.pos[1], row = S.pos[0];
+      cx = col === 'l' ? m + bw / 2 : col === 'r' ? W - m - bw / 2 : W / 2;
+      cy = row === 't' ? m + bh / 2 : row === 'b' ? H - m - bh / 2 : H / 2;
+    }
+    ctx.translate(cx, cy); ctx.rotate(rad);
+    ctx.drawImage(wm, -ww / 2, -wh / 2, ww, wh);
+  } else {
+    const g = ww * S.gap / 100;
+    const sx = ww + g, sy = wh + g * 0.6;
+    const R = Math.hypot(W, H) / 2 + Math.max(sx, sy);
+    const nx = Math.ceil(R / sx) + 1, ny = Math.ceil(R / sy) + 1;
+    ctx.translate(W / 2, H / 2); ctx.rotate(rad);
+    for (let j = -ny; j <= ny; j++) {
+      const off = (S.mode === 'stagger' && (j & 1)) ? sx / 2 : 0;
+      for (let i = -nx; i <= nx; i++) ctx.drawImage(wm, i * sx + off - ww / 2, j * sy - wh / 2, ww, wh);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 圖片清單 ---------- */
+let items = [];   // {id, file, thumb}
+let cur = -1, curImg = null, uid = 0;
+
+async function addFiles(list) {
+  const files = Array.from(list).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
+  if (!files.length) return;
+  for (const f of files) items.push({ id: ++uid, file: f, thumb: '' });
+  if (cur < 0) await show(0);
+  renderThumbs(); makeThumbs();
+}
+let thumbBusy = false;
+async function makeThumbs() {
+  if (thumbBusy) return; thumbBusy = true;
+  for (const it of items) {
+    if (it.thumb) continue;
+    try {
+      const img = await loadImage(it.file);
+      const k = 160 / Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      it.thumb = URL.createObjectURL(await canvasToBlob(c, 'image/jpeg', 0.8));
+    } catch (e) { it.thumb = 'bad'; }
+    renderThumbs();
+  }
+  thumbBusy = false;
+}
+function renderThumbs() {
+  const box = $('#thumbs');
+  box.innerHTML = items.map((it, i) => `<div class="th${i === cur ? ' on' : ''}" data-i="${i}" title="">
+    ${it.thumb && it.thumb !== 'bad' ? `<img src="${it.thumb}" alt="">` : `<span class="hint" style="display:grid;place-items:center;height:100%;margin:0">${it.thumb === 'bad' ? '無法讀取' : '…'}</span>`}
+    <button class="x" data-del="${i}" title="移除"><svg><use href="#i-x"/></svg></button></div>`).join('');
+  box.querySelectorAll('.th').forEach((el, i) => el.title = items[i].file.name);
+  $('#count').textContent = items.length ? `共 ${items.length} 張` : '';
+  $('#btnClear').hidden = !items.length;
+  $('#dropHint').hidden = !!items.length;
+  updateMakeBtn();
+}
+async function show(i) {
+  if (!items.length) { cur = -1; curImg = null; $('#pvName').textContent = '還沒選圖片（目前顯示範例）'; render(); return; }
+  cur = (i + items.length) % items.length;
+  const it = items[cur];
+  $('#pvName').textContent = `${cur + 1} / ${items.length}　${it.file.name}`;
+  try { curImg = await loadImage(it.file); }
+  catch (e) { curImg = null; setMsg(`「${it.file.name}」打不開，可能是這個瀏覽器不支援的格式（例如 HEIC），請先轉成 JPG。`, true); }
+  renderThumbs(); render();
+}
+
+/* ---------- 預覽 ---------- */
+const pv = $('#pv'), pctx = pv.getContext('2d');
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+function draw() {
+  let W = 1200, H = 800;
+  if (curImg) {
+    const k = Math.min(1, 1600 / Math.max(curImg.naturalWidth, curImg.naturalHeight));
+    W = Math.max(1, Math.round(curImg.naturalWidth * k)); H = Math.max(1, Math.round(curImg.naturalHeight * k));
+  }
+  if (pv.width !== W || pv.height !== H) { pv.width = W; pv.height = H; }
+  pctx.clearRect(0, 0, W, H);
+  if (curImg) { pctx.imageSmoothingQuality = 'high'; pctx.drawImage(curImg, 0, 0, W, H); }
+  else {
+    const g = pctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#d9c8b4'); g.addColorStop(1, '#7A6252');
+    pctx.fillStyle = g; pctx.fillRect(0, 0, W, H);
+    pctx.fillStyle = 'rgba(255,255,255,.85)'; pctx.font = '700 56px "Chiron GoRound TC",sans-serif';
+    pctx.textAlign = 'center'; pctx.textBaseline = 'middle'; pctx.fillText('範例圖片', W / 2, H / 2);
+  }
+  paint(pctx, W, H);
+}
+
+/* 在預覽圖上拖曳浮水印（「放一個」模式） */
+function pvPoint(e) {
+  const r = pv.getBoundingClientRect();
+  const k = Math.min(r.width / pv.width, r.height / pv.height);
+  const dw = pv.width * k, dh = pv.height * k;
+  const x = (e.clientX - r.left - (r.width - dw) / 2) / dw, y = (e.clientY - r.top - (r.height - dh) / 2) / dh;
+  return [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))];
+}
+let dragging = false;
+pv.addEventListener('pointerdown', e => {
+  if (S.mode !== 'single') return;
+  dragging = true; pv.setPointerCapture(e.pointerId);
+  [S.cx, S.cy] = pvPoint(e); S.pos = 'custom'; syncUI(); render();
+});
+pv.addEventListener('pointermove', e => { if (!dragging) return; [S.cx, S.cy] = pvPoint(e); render(); });
+const endDrag = () => { if (dragging) { dragging = false; saveSettings(); } };
+pv.addEventListener('pointerup', endDrag); pv.addEventListener('pointercancel', endDrag);
+
+/* ---------- 控制項 ---------- */
+const WM_KEYS = ['wmType', 'text', 'color', 'shadow'];
+function labelOf(k) {
+  const v = S[k];
+  return { opacity: v + '%', size: v + '%', angle: v + '°', gap: v + '%', margin: v + '%', smallQ: v }[k];
+}
+function syncUI() {
+  $$('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+    if (el.type === 'checkbox') el.checked = !!S[k];
+    else if (document.activeElement !== el) el.value = S[k];
+    const lb = $('#v-' + k); if (lb) lb.textContent = labelOf(k);
+  });
+  $$('[data-seg]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === String(S[seg.dataset.seg]))));
+  $$('#pos button').forEach(b => b.classList.toggle('on', b.dataset.p === S.pos));
+  $$('[data-show]').forEach(el => {
+    const [k, vals] = el.dataset.show.split('=');
+    el.hidden = !vals.split('|').includes(String(S[k]));
+  });
+  updateMakeBtn();
+}
+async function changed(k) {
+  if (k === 'wmType' && S.wmType === 'text' && S.color === 'orig') S.color = 'white';
+  saveSettings(); syncUI();
+  if (WM_KEYS.includes(k)) await buildWm();
+  render();
+}
+$$('[data-key]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+  const k = el.dataset.key;
+  S[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+  changed(k);
+}));
+$$('[data-seg]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S[seg.dataset.seg] = b.dataset.val; changed(seg.dataset.seg);
+}));
+$('#pos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pos = b.dataset.p; changed('pos'); });
+$('#btnReset').addEventListener('click', () => {
+  const keep = { wmType: S.wmType, text: S.text };
+  S = Object.assign({}, DEF, keep);
+  if (S.wmType === 'image') S.color = 'orig';
+  changed('color');
+});
+
+$('#btnPick').addEventListener('click', () => $('#pickImgs').click());
+$('#pickImgs').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('#btnClear').addEventListener('click', () => {
+  items.forEach(it => it.thumb && it.thumb !== 'bad' && URL.revokeObjectURL(it.thumb));
+  items = []; $('#result').hidden = true; setMsg(''); renderThumbs(); show(0);
+});
+$('#thumbs').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const i = +del.dataset.del; const it = items.splice(i, 1)[0];
+    if (it.thumb && it.thumb !== 'bad') URL.revokeObjectURL(it.thumb);
+    renderThumbs(); show(i < cur ? cur - 1 : Math.min(cur, items.length - 1)); return;
+  }
+  const th = e.target.closest('.th'); if (th) show(+th.dataset.i);
+});
+$('#prev').addEventListener('click', () => items.length && show(cur - 1));
+$('#next').addEventListener('click', () => items.length && show(cur + 1));
+
+$('#btnWm').addEventListener('click', () => $('#pickWm').click());
+$('#pickWm').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    wmImage = await loadImage(f);
+    await idb.set('wmImage', f);
+    setWmPrev(f);
+    S.wmType = 'image'; if (S.color === 'white' && !wmUsedBefore) S.color = 'orig';
+    wmUsedBefore = true; changed('wmType');
+  } catch (err) { setMsg('這張浮水印圖片打不開，請換一張 PNG 試試。', true); }
+});
+let wmUsedBefore = false;
+function setWmPrev(blob) {
+  const im = $('#wmImgPrev'); if (im.src) URL.revokeObjectURL(im.src);
+  im.src = URL.createObjectURL(blob); im.hidden = false; $('#wmNone').hidden = true;
+}
+
+/* 拖曳檔案到頁面（電腦） */
+let dragDepth = 0;
+addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); dragDepth++; document.body.classList.add('drop'); } });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('drop'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('drop'); if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+
+/* ---------- 匯出 ---------- */
+function updateMakeBtn() {
+  const kinds = (S.outFull ? 1 : 0) + (S.outSmall ? 1 : 0);
+  const b = $('#btnMake');
+  b.disabled = !items.length || !kinds || !wmReady || busy;
+  $('#makeLabel').textContent = items.length ? `開始製作（${items.length} 張${kinds === 2 ? '，原圖＋壓縮圖' : ''}）` : '開始製作';
+}
+let busy = false, results = [];
+
+async function renderOne(file, kind) {
+  const img = await loadImage(file);
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  let W = nw, H = nh, note = '';
+  if (kind === 'full') {
+    if (W * H > MAX_PIXELS) { const k = Math.sqrt(MAX_PIXELS / (W * H)) * 0.999; W = Math.floor(W * k); H = Math.floor(H * k); note = '太大，已縮到裝置上限'; }
+  } else {
+    const k = Math.min(1, Number(S.smallEdge) / Math.max(nw, nh)); W = Math.round(nw * k); H = Math.round(nh * k);
+  }
+  const isJpgSrc = /jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name);
+  const type = kind === 'small' ? 'image/jpeg' : (S.fullFmt === 'png' || !isJpgSrc ? 'image/png' : 'image/jpeg');
+  // 縮很多時分段縮小，畫質比較好
+  let srcEl = img, sw = nw, sh = nh;
+  while (sw / 2 > W && sh / 2 > H) {
+    const t = document.createElement('canvas'); t.width = Math.round(sw / 2); t.height = Math.round(sh / 2);
+    const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(srcEl, 0, 0, t.width, t.height);
+    srcEl = t; sw = t.width; sh = t.height;
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(srcEl, 0, 0, W, H);
+  paint(ctx, W, H);
+  const blob = await canvasToBlob(c, type, type === 'image/jpeg' ? (kind === 'small' ? S.smallQ / 100 : 1) : undefined);
+  c.width = c.height = 1;
+  const ext = type === 'image/png' ? '.png' : '.jpg';
+  const name = baseName(file.name) + (kind === 'small' ? `_浮水印_${S.smallEdge}` : '_浮水印') + ext;
+  return { kind, blob, name, note };
+}
+
+$('#btnMake').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true; updateMakeBtn(); results = []; $('#result').hidden = true;
+  const kinds = [S.outFull && 'full', S.outSmall && 'small'].filter(Boolean);
+  const total = items.length * kinds.length; let done = 0, fails = [];
+  const bar = $('#bar'), fill = bar.querySelector('i'); bar.hidden = false; fill.style.width = '0';
+  for (const it of items) {
+    for (const k of kinds) {
+      setMsg(`製作中… ${done + 1} / ${total}`);
+      try { results.push(await renderOne(it.file, k)); }
+      catch (e) { if (!fails.includes(it.file.name)) fails.push(it.file.name); }
+      done++; fill.style.width = (done / total * 100) + '%';
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  busy = false; updateMakeBtn(); bar.hidden = true;
+  setMsg(fails.length ? `完成，但這些圖打不開：${fails.join('、')}` : '完成！請選擇要存到哪裡：', !!fails.length);
+  showResults();
+});
+
+const canShareFiles = (() => {
+  try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 't.png', { type: 'image/png' })] })); } catch (e) { return false; }
+})();
+const canPickDir = 'showDirectoryPicker' in window;
+const isTouch = matchMedia('(pointer:coarse)').matches;
+const FOLDER = { full: '原圖', small: '壓縮圖' };
+
+function showResults() {
+  const box = $('#result');
+  const groups = ['full', 'small'].map(k => ({ k, list: results.filter(r => r.kind === k) })).filter(g => g.list.length);
+  if (!groups.length) { box.hidden = true; return; }
+  box.innerHTML = groups.map(g => {
+    const sz = g.list.reduce((a, r) => a + r.blob.size, 0);
+    const shrunk = g.list.filter(r => r.note).length;
+    return `<div class="grp"><h3>${FOLDER[g.k]}：${g.list.length} 張，共 ${fmtSize(sz)}</h3>
+      ${shrunk ? `<p class="hint" style="margin:0 0 8px">有 ${shrunk} 張太大，已縮到這台裝置能處理的最大尺寸。</p>` : ''}
+      <div class="row">
+        ${canShareFiles ? `<button class="btn${isTouch ? ' pri' : ''} sm" data-act="share" data-k="${g.k}"><svg><use href="#i-share"/></svg>分享／存到雲端硬碟</button>` : ''}
+        <button class="btn${isTouch ? '' : ' pri'} sm" data-act="dl" data-k="${g.k}"><svg><use href="#i-dl"/></svg>${g.list.length > 1 ? '下載（壓縮檔 ZIP）' : '下載'}</button>
+      </div></div>`;
+  }).join('') + (canPickDir ? `<div class="grp"><h3>存到電腦的資料夾</h3>
+      <p class="hint" style="margin:0 0 8px">會自動分成「原圖」「壓縮圖」兩個子資料夾。如果選「Google 雲端硬碟」電腦版的資料夾，就會自動上傳。</p>
+      <div class="row">
+        <button class="btn pri sm" data-act="dirLast" id="btnDirLast" hidden><svg><use href="#i-dir"/></svg><span></span></button>
+        <button class="btn sm" data-act="dir"><svg><use href="#i-dir"/></svg>選擇資料夾並儲存</button>
+      </div></div>` : '') +
+    (isTouch && canShareFiles ? `<p class="hint">手機存到 Google 雲端硬碟：按「分享」→ 選「雲端硬碟」→ 選資料夾 → 上傳。iPhone 也可以選「儲存到檔案」→ Google Drive。</p>` : '');
+  box.hidden = false;
+  if (canPickDir) idb.get('dir').then(d => { if (d) { const b = $('#btnDirLast'); b.hidden = false; b.querySelector('span').textContent = `存到「${d.name}」`; } });
+}
+
+$('#result').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  try {
+    if (act === 'share') {
+      const files = results.filter(r => r.kind === b.dataset.k).map(r => new File([r.blob], r.name, { type: r.blob.type }));
+      if (!navigator.canShare({ files })) { setMsg('檔案太多或太大，這台裝置沒辦法一次分享。請少選幾張，或改用「下載」。', true); return; }
+      await navigator.share({ files });
+      setMsg('已送出分享。');
+    } else if (act === 'dl') {
+      const list = results.filter(r => r.kind === b.dataset.k);
+      if (list.length === 1) downloadBlob(list[0].blob, list[0].name);
+      else { setMsg('打包中…'); downloadBlob(await makeZip(list), `浮水印_${FOLDER[b.dataset.k]}_${stamp()}.zip`); setMsg('已開始下載。'); }
+    } else if (act === 'dir' || act === 'dirLast') {
+      let dir = act === 'dirLast' ? await idb.get('dir') : null;
+      if (!dir) dir = await window.showDirectoryPicker({ id: 'wm-out', mode: 'readwrite' });
+      if ((await dir.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
+          (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') { setMsg('沒有拿到資料夾的寫入權限。', true); return; }
+      await idb.set('dir', dir);
+      setMsg('儲存中…');
+      for (const r of results) {
+        const sub = await dir.getDirectoryHandle(FOLDER[r.kind], { create: true });
+        const fh = await sub.getFileHandle(await freeName(sub, r.name), { create: true });
+        const w = await fh.createWritable(); await w.write(r.blob); await w.close();
+      }
+      setMsg(`已存到「${dir.name}」資料夾（${results.length} 個檔案）。`);
+      showResults();
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    setMsg('沒有成功：' + (err && err.message || err), true);
+  }
+});
+async function freeName(dir, name) {
+  const b = baseName(name), ext = name.slice(b.length);
+  for (let i = 1; i < 1000; i++) {
+    const n = i === 1 ? name : `${b} (${i})${ext}`;
+    try { await dir.getFileHandle(n); } catch (e) { return n; }
+  }
+  return `${b}_${Date.now()}${ext}`;
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+
+/* 簡單的 ZIP 打包（不再壓縮，圖片本來就壓過了） */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(list) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let offset = 0; const used = new Set();
+  for (const r of list) {
+    let name = r.name, b = baseName(name), ext = name.slice(b.length), i = 2;
+    while (used.has(name)) name = `${b} (${i++})${ext}`; used.add(name);
+    const nm = enc.encode(name), data = new Uint8Array(await r.blob.arrayBuffer()), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true);
+    c.setUint32(42, offset, true);
+    central.push(c.buffer, nm);
+    offset += 30 + nm.length + data.length;
+  }
+  const cdSize = central.reduce((a, p) => a + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+}
+
+/* ---------- 我的常用設定 ---------- */
+let presets = [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function presetMsg(t, err) { const m = $('#presetMsg'); m.textContent = t || ''; m.classList.toggle('err', !!err); }
+async function loadPresets() { presets = (await idb.get('presets')) || []; renderPresets(); }
+function renderPresets() {
+  $('#presets').innerHTML = presets.map((p, i) => `<span class="chip"><button class="a" data-ap="${i}">${esc(p.name)}</button><button class="x" data-dp="${i}" title="刪除"><svg><use href="#i-x"/></svg></button></span>`).join('');
+  $('#presets').hidden = !presets.length;
+  $('#presetEmpty').hidden = !!presets.length;
+}
+$('#btnSavePreset').addEventListener('click', async () => {
+  const name = $('#presetName').value.trim();
+  if (!name) { presetMsg('請先取個名字。', true); $('#presetName').focus(); return; }
+  const p = { name, settings: Object.assign({}, S), wm: S.wmType === 'image' ? await idb.get('wmImage') : null };
+  const i = presets.findIndex(x => x.name === name);
+  if (i >= 0) { if (!confirm(`已經有「${name}」了，要用現在的設定取代嗎？`)) return; presets[i] = p; }
+  else presets.push(p);
+  await idb.set('presets', presets);
+  $('#presetName').value = '';
+  renderPresets(); presetMsg(`已儲存「${name}」。`);
+});
+$('#presetName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSavePreset').click(); });
+$('#presets').addEventListener('click', async e => {
+  const d = e.target.closest('[data-dp]');
+  if (d) {
+    const p = presets[+d.dataset.dp];
+    if (!confirm(`要刪除「${p.name}」嗎？`)) return;
+    presets.splice(+d.dataset.dp, 1); await idb.set('presets', presets);
+    renderPresets(); presetMsg(`已刪除「${p.name}」。`); return;
+  }
+  const a = e.target.closest('[data-ap]'); if (!a) return;
+  const p = presets[+a.dataset.ap];
+  if (p.wm) {
+    try { wmImage = await loadImage(p.wm); await idb.set('wmImage', p.wm); setWmPrev(p.wm); wmUsedBefore = true; } catch (err) {}
+  }
+  S = Object.assign({}, DEF, p.settings);
+  if (S.wmType === 'image' && !wmImage) S.wmType = 'text';
+  await changed('wmType');
+  presetMsg(`已套用「${p.name}」。`);
+});
+
+/* ---------- 開始 ---------- */
+(async () => {
+  syncUI();
+  const saved = await idb.get('wmImage');
+  if (saved) { try { wmImage = await loadImage(saved); setWmPrev(saved); wmUsedBefore = true; } catch (e) {} }
+  if (S.wmType === 'image' && !wmImage) S.wmType = 'text';
+  if (S.wmType === 'text' && S.color === 'orig') S.color = 'white';
+  syncUI(); await buildWm(); render(); updateMakeBtn(); loadPresets();
+  if (document.fonts) document.fonts.ready.then(async () => { await buildWm(); render(); });
+})();
+</script>
+</body>
+</html>
