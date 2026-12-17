@@ -47,7 +47,7 @@ header small{color:var(--taupe)}
 .fld label.t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
 .fld label.t b{font-weight:400;color:var(--mocha)}
 input[type=range]{width:100%;accent-color:var(--mocha);height:28px}
-input[type=text],select{font:inherit;width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:12px;background:var(--oat);color:var(--esp)}
+input[type=text],input[type=password],select{font:inherit;width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:12px;background:var(--oat);color:var(--esp)}
 .ck{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}
 .ck input{width:18px;height:18px;accent-color:var(--mocha)}
 .pos{display:grid;grid-template-columns:repeat(3,40px);gap:5px}
@@ -85,6 +85,7 @@ input[type=text],select{font:inherit;width:100%;padding:9px 12px;border:1px soli
   <symbol id="i-dir" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h3.5l2 2H18a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5"/></g></symbol>
   <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18.5h9.5a3.5 3.5 0 00.4-7A5.5 5.5 0 006.6 10 4.3 4.3 0 007.5 18.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
   <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="6.3" cy="10.5" r="2"/><circle cx="9.6" cy="6.8" r="2"/><circle cx="14.4" cy="6.8" r="2"/><circle cx="17.7" cy="10.5" r="2"/></g></symbol>
 </svg>
 
@@ -114,6 +115,23 @@ input[type=text],select{font:inherit;width:100%;padding:9px 12px;border:1px soli
         <button class="btn sm" id="btnSavePreset" style="flex:none">儲存目前設定</button>
       </div>
       <div class="msg" id="presetMsg"></div>
+      <div class="sub">
+        <div class="row" style="justify-content:space-between">
+          <span style="font-size:14px;display:inline-flex;align-items:center;gap:6px"><svg width="18" height="18" style="color:var(--mocha)"><use href="#i-cloud"/></svg>雲端同步</span>
+          <span class="hint" id="syncState" style="margin:0;text-align:right"></span>
+        </div>
+        <div id="syncSetup" hidden>
+          <div class="fld"><label class="t">同步網址</label><input type="text" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div>
+          <div class="fld"><label class="t">同步密碼</label><input type="password" id="syncPass" autocomplete="new-password" placeholder="每台裝置都輸入同一組"></div>
+          <div class="row" style="margin-top:10px"><button class="btn pri sm" id="btnSyncOn">連線</button><button class="btn sm" id="btnSyncCancel">取消</button></div>
+          <p class="hint">網址和密碼每台裝置設定一次就會記住。密碼本身不會存在裝置上。</p>
+        </div>
+        <div class="row" style="margin-top:8px" id="syncBtns">
+          <button class="btn sm" id="btnSyncSet">設定雲端同步</button>
+          <button class="btn sm" id="btnSyncNow" hidden>立即同步</button>
+          <button class="btn sm" id="btnSyncOff" hidden>取消同步</button>
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -695,10 +713,17 @@ $('#btnSavePreset').addEventListener('click', async () => {
   if (!name) { presetMsg('請先取個名字。', true); $('#presetName').focus(); return; }
   const p = { name, settings: Object.assign({}, S), wm: S.wmType === 'image' ? await idb.get('wmImage') : null };
   const i = presets.findIndex(x => x.name === name);
-  if (i >= 0) { if (!confirm(`已經有「${name}」了，要用現在的設定取代嗎？`)) return; presets[i] = p; }
-  else presets.push(p);
-  await idb.set('presets', presets);
+  if (i >= 0 && !confirm(`已經有「${name}」了，要用現在的設定取代嗎？`)) return;
   $('#presetName').value = '';
+  if (sync) {
+    try {
+      setSyncState('上傳中…');
+      await cloudEdit(async d => { await addToCloud(d, p); });
+      presetMsg(`已儲存「${name}」，並同步到雲端。`); return;
+    } catch (e) { setSyncState('雲端沒存成功：' + e.message + '（這次只存在這台裝置）', true); }
+  }
+  if (i >= 0) presets[i] = p; else presets.push(p);
+  await idb.set('presets', presets);
   renderPresets(); presetMsg(`已儲存「${name}」。`);
 });
 $('#presetName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSavePreset').click(); });
@@ -707,6 +732,13 @@ $('#presets').addEventListener('click', async e => {
   if (d) {
     const p = presets[+d.dataset.dp];
     if (!confirm(`要刪除「${p.name}」嗎？`)) return;
+    if (sync) {
+      try {
+        setSyncState('同步中…');
+        await cloudEdit(c => { c.presets = c.presets.filter(x => x.name !== p.name); });
+        presetMsg(`已刪除「${p.name}」。`); return;
+      } catch (e) { setSyncState('雲端沒刪成功：' + e.message, true); return; }
+    }
     presets.splice(+d.dataset.dp, 1); await idb.set('presets', presets);
     renderPresets(); presetMsg(`已刪除「${p.name}」。`); return;
   }
@@ -721,6 +753,102 @@ $('#presets').addEventListener('click', async e => {
   presetMsg(`已套用「${p.name}」。`);
 });
 
+/* ---------- 雲端同步（存在使用者自己的 Google 雲端硬碟，透過 Apps Script） ---------- */
+let sync = null;
+try { sync = JSON.parse(localStorage.getItem('wm_sync') || 'null'); } catch (e) {}
+const CLOUD_ERR = { 'too-big': '雲端資料太大，請刪掉幾組有圖片的設定', full: '雲端空間已滿', key: '密碼格式不對', busy: '雲端忙碌中，請再試一次' };
+function setSyncState(t, err) { const m = $('#syncState'); m.textContent = t || ''; m.style.color = err ? '#b4552d' : ''; }
+function renderSync() {
+  $('#btnSyncSet').textContent = sync ? '更改同步設定' : '設定雲端同步';
+  $('#btnSyncNow').hidden = !sync; $('#btnSyncOff').hidden = !sync;
+  if (!sync) setSyncState('未開啟（只存在這台裝置）');
+}
+async function sha256hex(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+}
+async function cloud(action, data) {
+  let r, j;
+  try {
+    r = await fetch(sync.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key: sync.key, data }) });
+  } catch (e) { throw new Error('連不上網路或同步網址'); }
+  try { j = await r.json(); } catch (e) { throw new Error('同步網址不對，或部署時沒選「任何人」'); }
+  if (!j.ok) throw new Error(CLOUD_ERR[j.err] || j.err || '不明錯誤');
+  return j.data;
+}
+const tidyCloud = d => { d = d && typeof d === 'object' ? d : {}; d.v = 1; d.presets = Array.isArray(d.presets) ? d.presets : []; d.images = d.images && typeof d.images === 'object' ? d.images : {}; return d; };
+async function wmToDataURL(blob) {
+  const img = await loadImage(blob);
+  const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+async function addToCloud(d, p) {
+  let id = null;
+  if (p.wm) { const u = await wmToDataURL(p.wm); id = (await sha256hex(u)).slice(0, 16); d.images[id] = u; }
+  const e = { name: p.name, settings: p.settings, img: id, t: Date.now() };
+  const i = d.presets.findIndex(x => x.name === p.name);
+  if (i >= 0) d.presets[i] = e; else d.presets.push(e);
+}
+function pruneImages(d) {
+  const used = new Set(d.presets.map(p => p.img).filter(Boolean));
+  Object.keys(d.images).forEach(k => { if (!used.has(k)) delete d.images[k]; });
+}
+async function applyCloud(d) {
+  const list = [];
+  for (const p of d.presets) {
+    let wm = null;
+    if (p.img && d.images[p.img]) { try { wm = await (await fetch(d.images[p.img])).blob(); } catch (e) {} }
+    list.push({ name: p.name, settings: p.settings || {}, wm });
+  }
+  presets = list; await idb.set('presets', presets); renderPresets();
+  setSyncState(`已同步（${presets.length} 組）`);
+}
+/* 每次修改都先拿雲端最新的版本，再改、再存回去，避免兩台裝置互相蓋掉 */
+async function cloudEdit(fn) {
+  const d = tidyCloud(await cloud('get'));
+  await fn(d); pruneImages(d);
+  await cloud('put', d);
+  await applyCloud(d);
+}
+async function syncPull() {
+  if (!sync) return;
+  setSyncState('同步中…');
+  try { const d = await cloud('get'); if (d) await applyCloud(tidyCloud(d)); else setSyncState('已連線（雲端還是空的）'); }
+  catch (e) { setSyncState('沒連上雲端，先用這台裝置的資料（' + e.message + '）', true); }
+}
+$('#btnSyncSet').addEventListener('click', () => {
+  $('#syncSetup').hidden = false; $('#syncBtns').hidden = true;
+  $('#syncUrl').value = sync ? sync.url : ''; $('#syncPass').value = '';
+});
+$('#btnSyncCancel').addEventListener('click', () => { $('#syncSetup').hidden = true; $('#syncBtns').hidden = false; });
+$('#btnSyncOn').addEventListener('click', async () => {
+  const url = $('#syncUrl').value.trim(), pass = $('#syncPass').value;
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { setSyncState('同步網址要以 https://script.google.com/ 開頭、/exec 結尾', true); return; }
+  if (pass.length < 6) { setSyncState('密碼至少 6 個字', true); return; }
+  const prev = sync;
+  sync = { url, key: await sha256hex('gimifa-wm-sync:' + pass) };
+  setSyncState('連線中…');
+  try {
+    const d = tidyCloud(await cloud('get'));
+    const names = new Set(d.presets.map(p => p.name));
+    const extra = presets.filter(p => !names.has(p.name));
+    if (extra.length) { for (const p of extra) await addToCloud(d, p); pruneImages(d); await cloud('put', d); }
+    localStorage.setItem('wm_sync', JSON.stringify(sync));
+    $('#syncSetup').hidden = true; $('#syncBtns').hidden = false; $('#syncPass').value = '';
+    renderSync(); await applyCloud(d);
+    if (!d.presets.length) setSyncState('已連線，但雲端是空的（別台裝置存過的話，請確認密碼一樣）');
+    presetMsg('已連上雲端' + (extra.length ? `，並把這台裝置的 ${extra.length} 組設定傳上去。` : '。'));
+  } catch (e) { sync = prev; renderSync(); setSyncState('連線失敗：' + e.message, true); }
+});
+$('#btnSyncNow').addEventListener('click', syncPull);
+$('#btnSyncOff').addEventListener('click', () => {
+  if (!confirm('取消後，這台裝置不再同步（雲端和這台裝置的設定都還在）。確定嗎？')) return;
+  sync = null; localStorage.removeItem('wm_sync'); renderSync();
+});
+
 /* ---------- 開始 ---------- */
 (async () => {
   syncUI();
@@ -728,7 +856,9 @@ $('#presets').addEventListener('click', async e => {
   if (saved) { try { wmImage = await loadImage(saved); setWmPrev(saved); wmUsedBefore = true; } catch (e) {} }
   if (S.wmType === 'image' && !wmImage) S.wmType = 'text';
   if (S.wmType === 'text' && S.color === 'orig') S.color = 'white';
-  syncUI(); await buildWm(); render(); updateMakeBtn(); loadPresets();
+  syncUI(); await buildWm(); render(); updateMakeBtn();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  renderSync(); await loadPresets(); syncPull();
   if (document.fonts) document.fonts.ready.then(async () => { await buildWm(); render(); });
 })();
 </script>
